@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>مهامي اليومية | Daily Task Manager</title>
+<meta name="description" content="تطبيق احترافي لإدارة المهام اليومية بتصميم زجاجي عصري، يدعم التقويم، الإحصائيات، العمل بدون إنترنت، والمزامنة السحابية عبر Firebase." />
+<meta name="theme-color" content="#6C5CE7" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+<!-- Open Graph / SEO -->
+<meta property="og:title" content="مهامي اليومية - Daily Task Manager" />
+<meta property="og:description" content="نظّم يومك بذكاء: مهام، تقويم، إحصائيات، وتذكيرات — كل ذلك بتصميم زجاجي أنيق." />
+<meta property="og:type" content="website" />
+<meta name="robots" content="index, follow" />
+
+<link rel="stylesheet" href="style.css" />
+<!-- Tailwind CSS (لأدوات المساعدة السريعة فقط، التصميم الأساسي في style.css) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { corePlugins: { preflight: false } };
+</script>
+<!-- Chart.js للإحصائيات -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+
+<!-- ============================= شاشة البداية ============================= -->
+<div id="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+  </div>
+  <div class="splash-spinner"></div>
+</div>
+
+<!-- ============================= شاشة المصادقة ============================= -->
+<div class="auth-screen" id="authScreen" style="display:none;">
+  <div class="auth-card glass">
+    <div class="auth-brand">
+      <div class="splash-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <h1>مهامي اليومية</h1>
+      <p>نظّم يومك بأناقة، أينما كنت</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="active" data-authtab="login">تسجيل الدخول</button>
+      <button type="button" data-authtab="signup">حساب جديد</button>
+    </div>
+
+    <!-- تسجيل الدخول -->
+    <form id="loginForm" data-authform="login">
+      <div class="field">
+        <label for="loginEmail">البريد الإلكتروني</label>
+        <input id="loginEmail" type="email" required placeholder="example@email.com" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="loginPassword">كلمة المرور</label>
+        <input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password" minlength="6" />
+      </div>
+      <p class="form-error" id="loginError"></p>
+      <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+    </form>
+
+    <!-- حساب جديد -->
+    <form id="signupForm" data-authform="signup" style="display:none;">
+      <div class="field">
+        <label for="signupName">الاسم الكامل</label>
+        <input id="signupName" type="text" required placeholder="اسمك" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="signupEmail">البريد الإلكتروني</label>
+        <input id="signupEmail" type="email" required placeholder="example@email.com" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="signupPassword">كلمة المرور</label>
+        <input id="signupPassword" type="password" required placeholder="6 أحرف على الأقل" autocomplete="new-password" minlength="6" />
+      </div>
+      <p class="form-error" id="signupError"></p>
+      <button type="submit" class="btn btn-primary">إنشاء الحساب</button>
+    </form>
+
+    <div class="divider-text">أو تابع باستخدام</div>
+    <div class="social-row">
+      <button type="button" class="btn-social" id="googleLoginBtn">
+        <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.85A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.09V7.06H2.18A11 11 0 0 0 1 12c0 1.77.43 3.45 1.18 4.94l3.66-2.85z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.85C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+        الدخول عبر Google
+      </button>
+      <button type="button" class="btn-social" id="appleLoginBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.365 1.43c0 1.14-.462 2.223-1.226 3.005-.868.885-2.223 1.577-3.28 1.483-.13-1.12.462-2.31 1.196-3.036C13.9.947 15.4.283 16.365 1.43zM20.7 17.115c-.516 1.185-.762 1.715-1.424 2.766-.925 1.472-2.23 3.31-3.85 3.324-1.442.014-1.815-.94-3.774-.93-1.958.01-2.372.945-3.815.93-1.62-.016-2.856-1.667-3.782-3.14C1.556 16.86.94 12.94 2.4 10.324c.997-1.802 2.79-2.943 4.734-2.972 1.5-.024 2.92 1.01 3.836 1.01.916 0 2.635-1.25 4.443-1.067.756.032 2.88.306 4.245 2.31-.11.07-2.534 1.48-2.508 4.415.03 3.51 3.076 4.676 3.55 4.79z"/></svg>
+        الدخول عبر Apple
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= التطبيق الرئيسي ============================= -->
+<div id="app">
+
+  <div class="offline-banner" id="offlineBanner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+    <span>أنت غير متصل بالإنترنت — سيتم حفظ التغييرات ومزامنتها تلقائيًا عند عودة الاتصال</span>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- الشريط الجانبي -->
+  <aside class="sidebar glass" id="sidebar">
+    <div class="brand">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <div>
+        <h1>مهامي اليومية</h1>
+        <span>Daily Task Manager</span>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-item" data-view="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>المهام</span>
+        <span class="nav-badge" id="pendingBadge">0</span>
+      </button>
+      <button class="nav-item" data-view="calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>التقويم</span>
+      </button>
+      <button class="nav-item" data-view="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        <span>الإحصائيات</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="theme-toggle" id="themeToggle">
+        <button type="button" data-theme-btn="light" title="الوضع النهاري">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button type="button" data-theme-btn="dark" title="الوضع الليلي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+      <button class="user-chip" id="userChipBtn" style="border:none;width:100%;">
+        <span class="avatar" id="userAvatar">؟</span>
+        <span class="info">
+          <strong id="userName">ضيف</strong>
+          <span id="userEmail">—</span>
+        </span>
+      </button>
+      <button class="btn btn-ghost btn-block" id="logoutBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        تسجيل الخروج
+      </button>
+    </div>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main">
+
+    <div class="topbar">
+      <button class="btn-icon mobile-menu-btn" id="mobileMenuBtn" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+      <div>
+        <h2 id="pageTitle">الرئيسية</h2>
+        <p class="sub" id="pageSub"></p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="addTaskTopBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          مهمة جديدة
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================== لوحة التحكم ===================== -->
+    <section class="view active" id="view-dashboard">
+      <div class="dash-grid">
+        <div class="card glass hero-card">
+          <div class="progress-ring-wrap">
+            <svg viewBox="0 0 160 160">
+              <circle class="progress-ring-bg" cx="80" cy="80" r="68"></circle>
+              <circle class="progress-ring-fg" id="progressRing" cx="80" cy="80" r="68" stroke="#6C5CE7"></circle>
+            </svg>
+            <div class="progress-ring-label">
+              <strong id="progressPercent">0%</strong>
+              <span>نسبة الإنجاز</span>
+            </div>
+          </div>
+          <div class="hero-date">
+            <strong id="todayDayName">—</strong>
+            <span id="todayDate">—</span>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="align-content:start;">
+          <div class="card glass stat-card">
+            <div class="icon-badge purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <strong id="statTotal">0</strong>
+            <span>إجمالي المهام</span>
+          </div>
+          <div class="card glass stat-card">
+            <div class="icon-badge mint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <strong id="statCompleted">0</strong>
+            <span>مهام مكتملة</span>
+          </div>
+          <div class="card glass stat-card">
+            <div class="icon-badge amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <strong id="statPending">0</strong>
+            <span>مهام متبقية</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h3>مهام اليوم</h3>
+        <button class="link-btn" data-goto="tasks">عرض الكل</button>
+      </div>
+      <ul class="task-list" id="dashTaskList"></ul>
+    </section>
+
+    <!-- ===================== المهام ===================== -->
+    <section class="view" id="view-tasks">
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" placeholder="ابحث عن مهمة..." />
+        </div>
+        <div class="filter-tabs" id="filterTabs">
+          <button data-filter="all" class="active">الكل</button>
+          <button data-filter="pending">قيد التنفيذ</button>
+          <button data-filter="completed">مكتملة</button>
+        </div>
+      </div>
+      <ul class="task-list" id="tasksFullList"></ul>
+    </section>
+
+    <!-- ===================== التقويم ===================== -->
+    <section class="view" id="view-calendar">
+      <div class="card glass" style="margin-bottom:18px;">
+        <div class="calendar-head">
+          <button class="btn-icon" id="calPrevBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h3 id="calMonthLabel">—</h3>
+          <button class="btn-icon" id="calNextBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="calendar-grid" id="calendarDow"></div>
+        <div class="calendar-grid" id="calendarGrid" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="day-panel">
+        <div class="section-title">
+          <h3 id="dayPanelTitle">مهام اليوم المحدد</h3>
+          <button class="btn btn-sm btn-primary" id="addTaskForDayBtn">+ إضافة مهمة</button>
+        </div>
+        <ul class="task-list" id="dayPanelList"></ul>
+      </div>
+    </section>
+
+    <!-- ===================== الإحصائيات ===================== -->
+    <section class="view" id="view-stats">
+      <div class="card glass score-card" style="margin-bottom:18px;">
+        <div class="icon-badge purple" style="width:60px;height:60px;border-radius:18px;">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div>
+          <strong id="productivityScore">0</strong>
+          <p style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;">درجة الإنتاجية — بناءً على إنجازك خلال آخر 7 أيام</p>
+        </div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card glass chart-card">
+          <h4>الإنجاز الأسبوعي</h4>
+          <canvas id="weeklyChart"></canvas>
+        </div>
+        <div class="card glass chart-card">
+          <h4>الإنجاز الشهري</h4>
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+      <div class="card glass chart-card">
+        <h4>توزيع الأولويات (آخر 30 يومًا)</h4>
+        <canvas id="priorityChart"></canvas>
+      </div>
+    </section>
+
+    <!-- ===================== الإعدادات ===================== -->
+    <section class="view" id="view-settings">
+      <div class="settings-list">
+        <div class="card glass settings-row">
+          <div>
+            <strong>المظهر</strong>
+            <span class="desc">اختر الوضع النهاري أو الليلي</span>
+          </div>
+          <div class="segmented" id="settingsThemeSeg">
+            <button data-theme-opt="light">نهاري</button>
+            <button data-theme-opt="dark">ليلي</button>
+          </div>
+        </div>
+
+        <div class="card glass settings-row">
+          <div>
+            <strong>حجم الخط</strong>
+            <span class="desc">تحكم في حجم النص داخل التطبيق</span>
+          </div>
+          <div class="segmented" id="settingsFontSeg">
+            <button data-font-opt="0.9">صغير</button>
+            <button data-font-opt="1">عادي</button>
+            <button data-font-opt="1.15">كبير</button>
+          </div>
+        </div>
+
+        <div class="card glass settings-row">
+          <div>
+            <strong>تذكير المهام</strong>
+            <span class="desc">إشعار قبل موعد المهمة بـ 10 دقائق</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="taskReminderSwitch" /><span class="track"></span></label>
+        </div>
+
+        <div class="card glass settings-row">
+          <div>
+            <strong>التذكير اليومي</strong>
+            <span class="desc">إشعار صباحي بمهام اليوم</span>
+          </div>
+          <label class="switch"><input type="checkbox" id="dailyReminderSwitch" /><span class="track"></span></label>
+        </div>
+
+        <div class="card glass settings-row">
+          <div>
+            <strong>إذن الإشعارات</strong>
+            <span class="desc" id="notifPermStatus">غير مُفعّل بعد</span>
+          </div>
+          <button class="btn btn-sm btn-outline" id="enableNotifBtn">تفعيل الإشعارات</button>
+        </div>
+
+        <div class="card glass">
+          <strong style="display:block;margin-bottom:12px;">النسخ الاحتياطي والاستيراد</strong>
+          <div class="export-grid">
+            <button class="btn btn-ghost" id="exportJsonBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+              تصدير JSON
+            </button>
+            <button class="btn btn-ghost" id="exportPdfBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              تصدير PDF
+            </button>
+            <button class="btn btn-ghost" id="exportExcelBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 3v18M16 3v18M3 9h18M3 15h18"/></svg>
+              تصدير Excel
+            </button>
+            <button class="btn btn-ghost" id="importBackupBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+              استيراد نسخة
+            </button>
+            <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+          </div>
+        </div>
+
+        <div class="card glass settings-row">
+          <div>
+            <strong>الحساب</strong>
+            <span class="desc" id="settingsUserEmail">—</span>
+          </div>
+          <button class="btn btn-danger btn-sm" id="settingsLogoutBtn">تسجيل الخروج</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <button class="fab" id="fabAddTask" aria-label="إضافة مهمة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+
+  <!-- شريط التنقل السفلي (موبايل) -->
+  <nav class="mobile-bottom-nav glass" id="mobileBottomNav">
+    <button class="active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button data-view="tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>المهام</span>
+    </button>
+    <button data-view="calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>التقويم</span>
+    </button>
+    <button data-view="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+      <span>إحصائيات</span>
+    </button>
+    <button data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- ============================= نافذة إضافة/تعديل مهمة ============================= -->
+<div class="modal-overlay" id="taskModalOverlay">
+  <form class="modal-box glass-strong" id="taskForm">
+    <div class="modal-drag"></div>
+    <div class="modal-head">
+      <h3 id="taskModalTitle">مهمة جديدة</h3>
+      <button type="button" class="btn-icon" id="closeTaskModal">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="taskDateInput">التاريخ</label>
+      <input type="date" id="taskDateInput" required />
+    </div>
+    <div class="field">
+      <label for="taskTitleInput">عنوان المهمة</label>
+      <input type="text" id="taskTitleInput" required placeholder="مثال: مراجعة التقرير الشهري" maxlength="120" />
+    </div>
+    <div class="field">
+      <label for="taskNoteInput">ملاحظات (اختياري)</label>
+      <textarea id="taskNoteInput" rows="2" placeholder="أضف تفاصيل إضافية..." maxlength="500"></textarea>
+    </div>
+    <div class="field">
+      <label for="taskTimeInput">الوقت المحدد (اختياري)</label>
+      <input type="time" id="taskTimeInput" />
+    </div>
+    <div class="field">
+      <label>الأولوية</label>
+      <div class="priority-picker">
+        <button type="button" data-p="high">🔴 عالية</button>
+        <button type="button" data-p="medium" class="active">🟡 متوسطة</button>
+        <button type="button" data-p="low">🟢 منخفضة</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost btn-block" id="cancelTaskModal">إلغاء</button>
+      <button type="submit" class="btn btn-primary btn-block" id="saveTaskBtn">حفظ المهمة</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
